@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Wishes 🎉</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pacifico&display=swap');
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(270deg, #ffecd2, #fcb69f, #a0e9fd, #ffecd2);
+            background-size: 800% 800%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            text-align: center;
+            animation: gradientBG 20s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% {background-position:0% 50%;}
+            50% {background-position:100% 50%;}
+            100% {background-position:0% 50%;}
+        }
+
+        h1 {
+            font-family: 'Pacifico', cursive;
+            color: #ff4b5c;
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px #fff;
+        }
+
+        input, textarea {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            width: 300px;
+            font-size: 1em;
+            transition: transform 0.2s;
+        }
+
+        input:focus, textarea:focus {
+            transform: scale(1.05);
+            outline: none;
+            border-color: #ff4b5c;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 15px;
+            background-color: #ff4b5c;
+            color: white;
+            font-size: 1em;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+
+        button:hover {
+            background-color: #ff758f;
+            transform: scale(1.1);
+            box-shadow: 0 6px 10px rgba(0,0,0,0.3);
+        }
+
+        .messages {
+            margin-top: 20px;
+            max-width: 400px;
+            text-align: left;
+        }
+
+        .message {
+            background-color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 10px;
+            animation: slideIn 0.5s ease forwards;
+        }
+
+        @keyframes slideIn {
+            0% {opacity: 0; transform: translateX(-50px);}
+            100% {opacity: 1; transform: translateX(0);}
+        }
+
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎉 Birthday Wishes 🎉</h1>
+    <input type="text" id="name" placeholder="Enter your name">
+    <textarea id="wish" placeholder="Write your birthday wish"></textarea>
+    <br>
+    <button onclick="addWish()">Send Wish</button>
+
+    <div class="messages" id="messages"></div>
+
+    <canvas id="confetti"></canvas>
+
+    <script>
+        // Confetti Effect
+        const canvas = document.getElementById('confetti');
+        const ctx = canvas.getContext('2d');
+        let W = window.innerWidth;
+        let H = window.innerHeight;
+        canvas.width = W;
+        canvas.height = H;
+
+        const confettiCount = 150;
+        const confetti = [];
+
+        function randomRange(min, max) {
+            return Math.random() * (max - min) + min;
+        }
+
+        class Confetto {
+            constructor() {
+                this.x = randomRange(0, W);
+                this.y = randomRange(-H, 0);
+                this.r = randomRange(2, 6);
+                this.d = randomRange(1, confettiCount);
+                this.color = `hsl(${Math.floor(randomRange(0, 360))}, 100%, 50%)`;
+                this.tilt = randomRange(-10, 10);
+                this.tiltAngleIncremental = randomRange(0.05, 0.12);
+                this.tiltAngle = 0;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.lineWidth = this.r;
+                ctx.strokeStyle = this.color;
+                ctx.moveTo(this.x + this.tilt + this.r/2, this.y);
+                ctx.lineTo(this.x + this.tilt, this.y + this.tilt + this.r/2);
+                ctx.stroke();
+            }
+        }
+
+        function initConfetti() {
+            for (let i = 0; i < confettiCount; i++) {
+                confetti.push(new Confetto());
+            }
+        }
+
+        function drawConfetti() {
+            ctx.clearRect(0, 0, W, H);
+            for (let i = 0; i < confettiCount; i++) {
+                confetti[i].tiltAngle += confetti[i].tiltAngleIncremental;
+                confetti[i].y += (Math.cos(confetti[i].d) + 3 + confetti[i].r/2)/2;
+                confetti[i].x += Math.sin(confetti[i].d);
+                confetti[i].tilt = Math.sin(confetti[i].tiltAngle) * 15;
+                if (confetti[i].y > H) {
+                    confetti[i].x = randomRange(0, W);
+                    confetti[i].y = -10;
+                }
+                confetti[i].draw();
+            }
+            requestAnimationFrame(drawConfetti);
+        }
+
+        initConfetti();
+        drawConfetti();
+
+        // Birthday wish logic
+        function addWish() {
+            const name = document.getElementById('name').value.trim();
+            const wish = document.getElementById('wish').value.trim();
+
+            if (name === '' || wish === '') {
+                alert('Please enter your name and a wish!');
+                return;
+            }
+
+            const messagesDiv = document.getElementById('messages');
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message';
+            messageDiv.innerHTML = `<strong>${name}:</strong> ${wish}`;
+
+            messagesDiv.appendChild(messageDiv);
+
+            // Clear input fields
+            document.getElementById('name').value = '';
+            document.getElementById('wish').value = '';
+
+            // Trigger confetti for 2 seconds
+            setTimeout(() => {
+                ctx.clearRect(0, 0, W, H);
+            }, 2000);
+        }
+
+        // Resize canvas when window size changes
+        window.addEventListener('resize', () => {
+            W = window.innerWidth;
+            H = window.innerHeight;
+            canvas.width = W;
+            canvas.height = H;
+        });
+    </script>
+</body>
+</html>
